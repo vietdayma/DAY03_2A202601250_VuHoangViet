@@ -1,0 +1,34 @@
+flowchart TD
+    Q["Câu hỏi / yêu cầu của MC"] --> I{"Cần profile, score hoặc evidence?"}
+    I -->|Không — baseline khi đánh giá lab| CB["Chatbot baseline: lời khuyên chung, không tool, không score"]
+    I -->|Có| U["MC nhập field, token và chip gợi ý"]
+    U --> T{"Có mô tả tự nhiên?"}
+    T -->|Có| P["Profile Parser lọc dữ liệu nhạy cảm"]
+    P --> L{"Gemini khả dụng?"}
+    L -->|Có| J["Structured output theo profile schema"]
+    L -->|Không| K["Keyword fallback an toàn"]
+    J --> D["Hiện diff profile"]
+    K --> D
+    D --> C{"MC xác nhận?"}
+    C -->|Không| U
+    C -->|Có| V["Áp dụng profile proposal"]
+    T -->|Không| V
+    V --> G{"Guardrail và validation"}
+    G -->|Thiếu hoặc không phù hợp| R["Hỏi bổ sung hoặc từ chối"]
+    G -->|Hợp lệ| A["LangGraph Analysis Agent"]
+    A --> M["Gemini.bind_tools quyết định Action"]
+    M --> N["ToolNode thực thi scoring tool"]
+    N --> B["ToolMessage trả Observation cho Gemini"]
+    B --> Y{"Verifier đủ evidence?"}
+    Y -->|Chưa| M
+    Y -->|Đủ| S["Deterministic finalizer theo 5 chiều"]
+    M -->|Pro và Flash lỗi| F["Offline planner có nhãn fallback"]
+    F --> N
+    S --> O["Compatibility Card"]
+    O --> H["LangGraph Chat Agent đọc profile và analysis"]
+    H --> X{"Câu hỏi hay yêu cầu đổi?"}
+    X -->|Câu hỏi| E["Gemini gọi ToolNode để lấy evidence"]
+    X -->|Yêu cầu đổi| Q["Tạo profile-change proposal"]
+    Q --> Z{"MC xác nhận?"}
+    Z -->|Không| H
+    Z -->|Có| S

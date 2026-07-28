@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Cupid Agent phân tích mức độ phù hợp từ dữ liệu hai người tự nguyện cung cấp.">
+    <title>Hợp Cạ Không? | Cupid Agent</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#intro" aria-label="Về màn hình mở đầu">
+        <span class="brand-mark" aria-hidden="true">♥</span>
+        <span>CUPID AGENT</span>
+      </a>
+      <div class="topbar-actions">
+        <span class="privacy-note">Không lưu dữ liệu</span>
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Đổi giao diện sáng tối">
+          <span class="theme-light">Tối</span>
+          <span class="theme-dark">Sáng</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="scene intro-scene" id="intro">
+        <div class="intro-copy">
+          <p class="eyebrow">Một thí nghiệm kết nối</p>
+          <h1>Hợp cạ<br><em>không?</em></h1>
+          <p class="intro-lead">Hai profile. Năm chiều so sánh. Một kết quả có căn cứ để cả lớp cùng bàn.</p>
+          <div class="intro-actions">
+            <button class="button button-primary" id="startButton" type="button">Mở phòng Cupid</button>
+            <button class="button button-secondary" id="demoFromHero" type="button">Xem cặp mẫu</button>
+          </div>
+        </div>
+        <figure class="hero-visual">
+          <img
+            src="{{ url_for('static', filename='images/cupid-lab-hero.png') }}"
+            alt="Cupid đang nối hai profile trong một thí nghiệm tương thích"
+            width="1448"
+            height="1086"
+            fetchpriority="high"
+          >
+        </figure>
+        <aside class="intro-manifesto">
+          <strong>Không bói tình yêu.</strong>
+          <span>Chỉ so sánh dữ liệu được tự nguyện cung cấp.</span>
+        </aside>
+      </section>
+
+      <section class="scene setup-scene is-hidden" id="setup" aria-labelledby="setupTitle">
+        <div class="section-heading">
+          <p class="eyebrow">Hai người chơi</p>
+          <h2 id="setupTitle">Kể vừa đủ để Cupid hiểu.</h2>
+          <p>Gõ trực tiếp hoặc chạm gợi ý. Bạn vẫn là người xác nhận mọi dữ kiện.</p>
+        </div>
+
+        <div class="profile-grid">
+          <article class="profile-panel profile-a" data-profile="a">
+            <div class="profile-heading">
+              <span class="profile-letter" aria-hidden="true">A</span>
+              <div>
+                <p>Người chơi thứ nhất</p>
+                <h3 id="profileAHeading">Profile A</h3>
+              </div>
+            </div>
+            <div class="profile-fields" id="profileAFields"></div>
+          </article>
+
+          <article class="profile-panel profile-b" data-profile="b">
+            <div class="profile-heading">
+              <span class="profile-letter" aria-hidden="true">B</span>
+              <div>
+                <p>Người chơi thứ hai</p>
+                <h3 id="profileBHeading">Profile B</h3>
+              </div>
+            </div>
+            <div class="profile-fields" id="profileBFields"></div>
+          </article>
+        </div>
+
+        <div class="setup-footer">
+          <div class="setup-tools">
+            <button class="text-button" id="loadDemoButton" type="button">Điền cặp mẫu</button>
+            <button class="text-button" id="clearButton" type="button">Xóa cả hai</button>
+          </div>
+          <details class="analysis-options">
+            <summary>Tùy chỉnh yêu cầu phân tích</summary>
+            <div class="analysis-query">
+              <label for="queryInput">Yêu cầu dành cho Agent</label>
+              <input
+                id="queryInput"
+                type="text"
+                maxlength="500"
+                value="Phân tích mức độ phù hợp, giải thích ba điểm mạnh, hai điểm cần làm rõ và đề xuất một buổi gặp đầu ít áp lực."
+              >
+            </div>
+          </details>
+          <p class="form-error" id="formError" role="alert" aria-live="polite"></p>
+          <button class="button button-primary analyze-button" id="analyzeButton" type="button">
+            Phân tích cặp này
+          </button>
+        </div>
+      </section>
+
+      <section class="scene processing-scene is-hidden" id="processing" aria-live="polite">
+        <div class="processing-header">
+          <p class="eyebrow">Agent đang làm việc</p>
+          <h2 id="processingNames">Đang đọc hai profile</h2>
+          <p>Cupid chỉ hiển thị action và observation. Suy luận nội bộ được giữ kín.</p>
+        </div>
+        <div class="trace-stage">
+          <div class="trace-counter">
+            <span id="traceCount">00</span>
+            <small>tool actions</small>
+          </div>
+          <ol class="trace-list" id="traceList"></ol>
+        </div>
+      </section>
+
+      <section class="scene result-scene is-hidden" id="result" aria-labelledby="resultTitle">
+        <div class="result-topline">
+          <div class="pair-title">
+            <p class="eyebrow">Compatibility card</p>
+            <h2 id="resultTitle"><span id="resultNameA">Người A</span> <b>×</b> <span id="resultNameB">Người B</span></h2>
+          </div>
+          <div class="score-seal" aria-label="Điểm chỉ báo tương thích">
+            <strong id="overallScore">0</strong>
+            <span>/100</span>
+            <small>chỉ báo</small>
+          </div>
+        </div>
+
+        <div class="dimension-grid" id="dimensionGrid"></div>
+
+        <div class="insight-layout">
+          <article class="insight-block strengths-block">
+            <h3>Điểm kết nối tốt</h3>
+            <ol id="strengthsList"></ol>
+          </article>
+          <article class="insight-block clarifications-block">
+            <h3>Nên nói rõ trước</h3>
+            <ol id="clarificationsList"></ol>
+          </article>
+        </div>
+
+        <blockquote class="roast-card">
+          <span aria-hidden="true">“</span>
+          <p id="roastText"></p>
+        </blockquote>
+
+        <div class="recommendation-grid">
+          <article class="recommendation-primary">
+            <p class="recommendation-label">Gợi ý buổi gặp đầu</p>
+            <h3 id="activityText"></h3>
+          </article>
+          <article class="recommendation-secondary">
+            <p class="recommendation-label">Câu mở đầu</p>
+            <p id="icebreakerText"></p>
+          </article>
+        </div>
+
+        <div class="result-footer">
+          <p class="disclaimer" id="disclaimerText"></p>
+          <p class="runtime-badge" id="runtimeBadge"></p>
+          <div class="result-actions">
+            <button class="button button-primary" id="whatIfButton" type="button">Hỏi Cupid tiếp</button>
+            <button class="button button-secondary" id="editProfilesButton" type="button">Sửa profile</button>
+            <button class="button button-secondary" id="newPairButton" type="button">Cặp mới</button>
+          </div>
+        </div>
+
+        <section class="chat-panel" id="chatPanel" aria-labelledby="chatTitle">
+          <div class="chat-intro">
+            <div>
+              <p class="chat-kicker">Sau màn reveal</p>
+              <h3 id="chatTitle">Còn băn khoăn? Hỏi Cupid.</h3>
+            </div>
+            <p>Agent chỉ dùng profile và kết quả vừa phân tích. Mọi thay đổi đều cần bạn xác nhận.</p>
+          </div>
+          <div class="chat-suggestions" id="chatSuggestions" aria-label="Câu hỏi gợi ý">
+            <button type="button">Vì sao điểm giao tiếp thấp?</button>
+            <button type="button">Hai bạn nên hỏi nhau điều gì?</button>
+            <button type="button">Nếu Linh thích nhắn mỗi ngày thì sao?</button>
+            <button type="button">Gợi ý một hoạt động vui hơn.</button>
+          </div>
+          <div class="chat-log" id="chatLog" aria-live="polite">
+            <div class="chat-empty" id="chatEmpty">
+              Chọn một câu gợi ý hoặc nhập điều cả lớp đang tò mò.
+            </div>
+          </div>
+          <div class="chat-proposal is-hidden" id="chatProposal"></div>
+          <form class="chat-composer" id="chatForm">
+            <label for="chatInput">Nhắn cho Cupid</label>
+            <div>
+              <textarea
+                id="chatInput"
+                maxlength="500"
+                rows="2"
+                placeholder="Ví dụ: Nếu Tuấn hướng ngoại hơn thì điểm có đổi không?"
+              ></textarea>
+              <button class="button button-primary" id="chatSendButton" type="submit">Gửi</button>
+            </div>
+            <p class="chat-status" id="chatStatus" role="status"></p>
+          </form>
+        </section>
+      </section>
+
+      <section class="scene message-scene is-hidden" id="message" aria-live="assertive">
+        <div class="message-panel">
+          <p class="eyebrow">Cupid dừng lại</p>
+          <h2 id="messageTitle">Chưa thể phân tích.</h2>
+          <p id="messageText"></p>
+          <button class="button button-primary" id="backToFormButton" type="button">Quay lại profile</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Cupid Agent</span>
+      <span>LangGraph + Gemini</span>
+      <span>Lab 03</span>
+    </footer>
+
+    <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+  </body>
+</html>
